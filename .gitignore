@@ -1,0 +1,15 @@
+.vscode
+__pycache__
+output*
+tmp*
+*.out
+*.log
+*.csv
+long_data_tst/*
+local*
+*.json
+*.pdf
+*.out
+*.png
+eva/*
+zip_mis/*

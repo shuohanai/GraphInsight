@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="WebServers">
+    <option name="servers">
+      <webServer id="aa917539-8135-4e65-a740-1a66eeeb794a" name="v100">
+        <fileTransfer rootFolder="/home/shh" accessType="SFTP" host="172.16.120.232" port="3000" sshConfigId="1342d260-e152-425e-8ad6-a2d6d8dd8d53" sshConfig="shh@172.16.120.232:3000 password">
+          <advancedOptions>
+            <advancedOptions dataProtectionLevel="Private" keepAliveTimeout="0" passiveMode="true" shareSSLContext="true" />
+          </advancedOptions>
+        </fileTransfer>
+      </webServer>
+    </option>
+  </component>
+</project>
