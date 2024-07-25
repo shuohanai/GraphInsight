@@ -1,5 +1,5 @@
 import networkx as nx
-
+import unittest
 
 Structure_QA = {
     "node_number",
@@ -52,3 +52,40 @@ def construct_graph(graph_description) -> nx.Graph:
         raise ValueError(
             "Parsed graph is empty. Please check the graph description format.")
     return G
+
+
+
+import networkx as nx
+
+def get_Adjacency_format(graph_description, description_format):
+    """
+    Converts a graph description into the specified adjacency format.
+
+    Parameters:
+    graph_description (str): The description of the graph.
+    description_format (str): The desired format of the adjacency representation.
+                              Options are 'Adjacency_matrices' or 'Adjacency_list'.
+
+    Returns:
+    str: A string representation of the graph in the specified format.
+    """
+    G = construct_graph(graph_description)
+    
+    format_functions = {
+        'Adjacency_matrices': lambda G: nx.to_numpy_array(G, dtype=float),
+        'Adjacency_list': lambda G: list(G.edges(data=True))  # 包含边的权重
+    }
+    
+    format_function = format_functions.get(description_format)
+    if format_function is None:
+        raise ValueError(f"Unsupported description format: {description_format}")
+    
+    formatted_output = format_function(G)
+    
+    if description_format == 'Adjacency_matrices':
+        formatted_output = formatted_output.tolist()  # Convert numpy array to list for better readability
+        formatted_output = "\n".join([" ".join(map(str, row)) for row in formatted_output])
+    elif description_format == 'Adjacency_list':
+        formatted_output = "\n".join([f"{edge[0]} {edge[1]} {edge[2].get('weight', 1.0)}" for edge in formatted_output])
+    
+    return f"This is an undirected graph:\n{formatted_output}"

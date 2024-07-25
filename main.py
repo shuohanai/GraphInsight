@@ -10,7 +10,7 @@ from generate_prompt import generate_prompt, generate_engineering_prompt
 from Query import Query
 from RAGPipeline import RAGPipeline, Strategy
 import reorder_separate
-from Tools import construct_graph
+from Tools import construct_graph, get_Adjacency_format
 
 
 def main(args):
@@ -75,13 +75,16 @@ def main(args):
                         graph_description = reorder_graph_nodes(
                             graph_description, reverse_order=reverse_order, mark_strategy=args.mark_strategy, importance_threshold=importance_threshold, importance_prompt=importance_prompt)
 
+                if args.description_format in ['Adjacency_matrices', 'Adjacency_list']:
+                    graph_description = get_Adjacency_format(graph_description, args.description_format)
+                    print("description_format---------\n",graph_description)
                 tokenizer = llm.get_tokenizer()
                 promt_list = []
                 for query in QAs:
                     question_prompt = generate_prompt(query)
                     if prompt_engineering in ['BAG','COT'] :
                         llm_input = graph_description+'\n'+ generate_engineering_prompt(query, prompt_engineering)
-                        print("BAG---------",llm_input)
+                        # print("BAG---------",llm_input)
                     elif args.rag:
                         pipeline = RAGPipeline(query, G)
                         if pipeline.get_strategy() == Strategy.NONE:

@@ -1,9 +1,15 @@
 from default_args import *
+import os
 ############################################
 # region Data config
-RESULT_PATH = "results/" + model_path.split('/')[-2] +"/"+ ("_RAG_" if rag else "_NORAG_") + \
-    ("REORDER_" if reorder else "NOREORDER_") + \
-    ("SEP" if reorder_sep else "NOSEP")  + "_"+ (prompt_engineering) + "/"
+RESULT_PATH = os.path.join(
+    "results",
+    model_path.split('/')[-2],
+    ("RAG_" if rag else "NORAG_") +
+    ("REORDER_" if reorder else "NOREORDER_") +
+    ("SEP" if reorder_sep else "NOSEP") +
+    f"_{description_format}_{prompt_engineering}"
+)
 DATA_PATH = "Graphs/"
 # endregion
 

@@ -47,6 +47,7 @@ def get_args():
                         default=default_args.prompt_engineering, help='Strategy for prompt engineering, BAG, Algorithmic.')
     # parser.add_argument('--cot', type=bool, default=default_args.cot,
     #                         help='Whether to use cot.')        
-    
+    parser.add_argument('--description_format', type=str,
+                        default=default_args.description_format, help='Strategy for description_format, BAG, Algorithmic.')
     args = parser.parse_args()
     return args
