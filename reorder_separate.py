@@ -1,4 +1,6 @@
 import networkx as nx
+import numpy as np
+from config import use_adjusted_threshold
 
 def construct_graph(graph_description):
     G = nx.Graph()
@@ -40,7 +42,11 @@ def reorder_elements(G, importance_threshold):
     second_half_important_nodes = important_nodes[mid_index:]
     return first_half_important_nodes, non_important_nodes, second_half_important_nodes
 
-def reorder_graph_nodes(graph_description, mark_strategy='pagerank', importance_threshold=0.05, importance_prompt=True):
+def calculate_adjusted_importance_threshold(importance_threshold, N, gamma=0.01, lambda_=0.04, kappa=0.03):
+
+    return importance_threshold / (1 + gamma * (N - 1) + lambda_ * np.exp(-kappa * N))
+
+def reorder_graph_nodes(graph_description, mark_strategy='pagerank', importance_threshold=0.134, importance_prompt=True):
     G = construct_graph(graph_description)
     G = mark_elements(G, mark_strategy)
 
@@ -63,9 +69,9 @@ def reorder_graph_nodes(graph_description, mark_strategy='pagerank', importance_
                     added_edges.add((to_node, from_node))
     
     add_edges_for_nodes(first_half_important_nodes, first_half_edges_to_add)
-
     add_edges_for_nodes(second_half_important_nodes, second_half_edges_to_add)
     add_edges_for_nodes(non_important_nodes, non_important_edges_to_add)
+    
     new_graph_description = "This is an undirected graph with the following edges:\n"
     
     for from_node, to_node, distance in first_half_edges_to_add:
@@ -76,33 +82,38 @@ def reorder_graph_nodes(graph_description, mark_strategy='pagerank', importance_
         new_graph_description += f"From node {from_node} to node {to_node}, distance is {distance}\n"
 
     if importance_prompt:
-        if len(G.nodes()) * importance_threshold < 1:
+        N = len(G.nodes())
+        adjusted_importance_threshold = calculate_adjusted_importance_threshold(importance_threshold, N)
+        
+        # 选择使用的阈值
+        threshold = adjusted_importance_threshold if use_adjusted_threshold else importance_threshold
+        
+        if N * threshold < 1:
             pass
         else:
             important_nodes_sorted = sorted(G.nodes(data=True), key=lambda x: x[1]['importance'], reverse=True)
             important_edges_sorted = sorted(G.edges(data=True), key=lambda x: x[2]['importance'], reverse=True)
 
-            node_threshold_index = int(len(important_nodes_sorted) * importance_threshold)
-            edge_threshold_index = int(len(important_edges_sorted) * importance_threshold)
+            node_threshold_index = int(len(important_nodes_sorted) * threshold)
+            edge_threshold_index = int(len(important_edges_sorted) * threshold)
 
             important_nodes_str = ", ".join(str(node) for node, _ in important_nodes_sorted[:node_threshold_index])
             important_edges_str = ", ".join(f"({edge[0]}, {edge[1]})" for edge in important_edges_sorted[:edge_threshold_index])
 
             new_graph_description += f"\nNodes {important_nodes_str} are relatively important for the structure of the graph.\n"
 
-
+        
     print("------------importance_threshold----------", importance_threshold)
     
     # Print importance scores
-    print("Node importance scores:")
-    for node, data in G.nodes(data=True):
-        print(f"Node {node}: {data['importance']}")
+    # print("Node importance scores:")
+    # for node, data in G.nodes(data=True):
+    #     print(f"Node {node}: {data['importance']}")
 
-    print("\nEdge importance scores:")
-    for u, v, data in G.edges(data=True):
-        print(f"Edge ({u}, {v}): {data['importance']}")
+    # print("\nEdge importance scores:")
+    # for u, v, data in G.edges(data=True):
+    #     print(f"Edge ({u}, {v}): {data['importance']}")
 
-    
     return new_graph_description
 
 # Test cases

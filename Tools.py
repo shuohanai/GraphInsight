@@ -1,5 +1,6 @@
 import networkx as nx
 import unittest
+import matplotlib as plt
 
 Structure_QA = {
     "node_number",
@@ -89,3 +90,27 @@ def get_Adjacency_format(graph_description, description_format):
         formatted_output = "\n".join([f"{edge[0]} {edge[1]} {edge[2].get('weight', 1.0)}" for edge in formatted_output])
     
     return f"This is an undirected graph:\n{formatted_output}"
+
+
+
+# 绘制adjusted_importance_threshold随节点数量变化的曲线图
+def plot_adjusted_threshold_curve(importance_threshold, gamma, lambda_, kappa):
+    node_counts = range(10, 201, 10)  # 从10到200个节点
+    adjusted_thresholds = []
+
+    for N in node_counts:
+        adjusted_threshold = importance_threshold / (1 + gamma * (N - 1) + lambda_ * np.exp(-kappa * N))
+        adjusted_thresholds.append(adjusted_threshold)
+    
+    plt.figure(figsize=(10, 6))
+    plt.plot(node_counts, adjusted_thresholds, marker='o')
+    plt.title("Adjusted Importance Threshold vs. Number of Nodes")
+    plt.xlabel("Number of Nodes")
+    plt.ylabel("Adjusted Importance Threshold")
+    plt.grid(True)
+    
+    # 保存为 PDF
+    plt.savefig("adjusted_threshold_curve.pdf")
+    
+    plt.show()
+# plot_adjusted_threshold_curve(importance_threshold=0.134, gamma=0.01, lambda_=0.04, kappa=0.03)

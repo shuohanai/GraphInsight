@@ -7,7 +7,7 @@ from matplotlib import pyplot as plt
 from utils import read_json_files, preprocess_files, plot_line_chart, plot_average_scores_vs_node_count
 from evaluate_model import compute_similarity, evaluate_model
 
-BASE_PATH = '../results/vicuna-7b-v1.1/'
+BASE_PATH = '../results/Mistral-7B-Instruct-v0.2/'
 
 
 def evaluate_all_directories(base_path, directories, graph_type):

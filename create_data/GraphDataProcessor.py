@@ -87,13 +87,6 @@ class GraphDataProcessor:
                     "related_edges": None,
                     "type": "node_number"
                 },
-                # "average_degree": {
-                #    "Q": "What's the average degree of this graph?",
-                #    "A": avg_degree,
-                #    "related_nodes": list(G.nodes),
-                #    "related_edges": None,
-                #    "type": "average_degree"
-                # },
                 "is_connected": {
                     "Q": "Is this graph a connected graph?",
                     "A": "Yes" if is_connected else "No",
@@ -141,6 +134,17 @@ class GraphDataProcessor:
                 "common_neighbors": self.common_neighbors(G, list(G.nodes)),
                 "degree_vs": self.degree_vs(G, list(G.nodes)),
                 "edge_weight": self.edge_weight(G, list(G.nodes))
+            }
+
+            complex_qa = {
+                "find_all_connected_edges": self.find_all_connected_edges(G, random.choice(list(G.edges))),
+                "is_complete_subgraph": self.is_complete_subgraph(G, random.sample(list(G.nodes), min(3, G.number_of_nodes()))),
+                "find_highest_degree_neighbor_of_neighbors": self.find_highest_degree_neighbor_of_neighbors(G, random.choice(list(G.nodes))),
+                "find_third_order_neighbors": self.find_third_order_neighbors(G, random.choice(list(G.nodes))),
+                "find_direct_neighbors_of_specified_node": self.find_direct_neighbors_of_specified_node(G, random.choice(list(G.nodes)), random.choice(list(G.nodes))),
+                "find_connected_neighbor_pairs": self.find_connected_neighbor_pairs(G, random.choice(list(G.nodes))),
+                "find_triangles": self.find_triangles(G, random.choice(list(G.nodes))),
+                "find_common_neighbors_of_edge_nodes": self.find_common_neighbors_of_edge_nodes(G, random.choice(list(G.edges)))
             }
 
             # if not nx.is_directed(G):
@@ -243,7 +247,69 @@ class GraphDataProcessor:
         weight = weight["weight"]
         answer = weight
         return {"Q": question, "A": answer, "related_nodes": [u, v], "related_edges": [(u, v, weight)], "type": "edge_weight"}
+    
+    def find_all_connected_edges(self, G, edge):
+        u, v = edge
+        connected_edges = list(G.edges(u)) + list(G.edges(v))
+        question = f"Given the edge {edge}, find all edges connected to it. List the answers in the format of '[(1, 2), (3, 4), ...]'."
+        answer = connected_edges
+        return {"Q": question, "A": answer, "related_nodes": [u, v], "related_edges": connected_edges, "type": "find_all_connected_edges"}
 
+#######################
+    def is_complete_subgraph(self, G, nodes):
+        is_complete = all(G.has_edge(u, v) for u in nodes for v in nodes if u != v)
+        question = f"Given the nodes {nodes}, determine if they form a complete subgraph. List the answer directly in the format of 'Yes' or 'No'."
+        answer = "Yes" if is_complete else "No"
+        return {"Q": question, "A": answer, "related_nodes": nodes, "related_edges": None, "type": "is_complete_subgraph"}
+
+#############
+    def find_highest_degree_neighbor_of_neighbors(self, G, node):
+        neighbors = set(G.neighbors(node))
+        neighbor_of_neighbors = [n for neighbor in neighbors for n in G.neighbors(neighbor) if n != node]
+        highest_degree_node = max(neighbor_of_neighbors, key=G.degree, default=None)
+        question = f"Given the node {node}, find the neighbor's neighbor with the highest degree. List the answer directly as the node id."
+        answer = highest_degree_node
+        return {"Q": question, "A": answer, "related_nodes": [node] + list(neighbors), "related_edges": None, "type": "find_highest_degree_neighbor_of_neighbors"}
+
+#############
+    def find_third_order_neighbors(self, G, node):
+        first_order = set(G.neighbors(node))
+        second_order = set(n for neighbor in first_order for n in G.neighbors(neighbor))
+        third_order = set(n for neighbor in second_order for n in G.neighbors(neighbor))
+        question = f"Given the node {node}, find all its third-order neighbors. List the answers in the format of '[1, 2, ...]'."
+        answer = list(third_order)
+        return {"Q": question, "A": answer, "related_nodes": [node], "related_edges": None, "type": "find_third_order_neighbors"}
+
+
+    def find_direct_neighbors_of_specified_node(self, G, node, specified_node):
+        neighbors = set(G.neighbors(node))
+        direct_neighbors = [n for n in neighbors if G.has_edge(n, specified_node)]
+        question = f"Given the node {node}, find its neighbors that are directly connected to node {specified_node}. List the answers in the format of '[1, 2, ...]'."
+        answer = direct_neighbors
+        return {"Q": question, "A": answer, "related_nodes": [node, specified_node], "related_edges": None, "type": "find_direct_neighbors_of_specified_node"}
+
+    def find_connected_neighbor_pairs(self, G, node):
+        neighbors = set(G.neighbors(node))
+        connected_pairs = [(u, v) for u in neighbors for v in neighbors if u != v and G.has_edge(u, v)]
+        question = f"Given the node {node}, find all connected pairs among its neighbors. List the answers in the format of '[(1, 2), (3, 4), ...]'."
+        answer = connected_pairs
+        return {"Q": question, "A": answer, "related_nodes": [node], "related_edges": connected_pairs, "type": "find_connected_neighbor_pairs"}
+
+#################
+    def find_triangles(self, G, node):
+        neighbors = set(G.neighbors(node))
+        triangles = [(node, u, v) for u in neighbors for v in neighbors if u != v and G.has_edge(u, v)]
+        question = f"Given the node {node}, find all triangles (three nodes mutually connected) it forms with its neighbors. List the answers in the format of '[(1, 2, 3), (4, 5, 6), ...]'."
+        answer = triangles
+        return {"Q": question, "A": answer, "related_nodes": [node], "related_edges": triangles, "type": "find_triangles"}
+
+    def find_common_neighbors_of_edge_nodes(self, G, edge):
+        u, v = edge
+        common_neighbors = list(nx.common_neighbors(G, u, v))
+        question = f"Given the edge {edge}, find all common neighbors of its two end nodes. List the answers in the format of '[1, 2, ...]'."
+        answer = common_neighbors
+        return {"Q": question, "A": answer, "related_nodes": [u, v], "related_edges": None, "type": "find_common_neighbors_of_edge_nodes"}
+    
     def process_shortest_path_dataset(self, i):
         G, source, target = self.dataset[i]
         try:

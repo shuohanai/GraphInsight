@@ -53,7 +53,7 @@ graph_types = [
 
 SAVE_DIR = "../Graphs/"
 
-num_graphs = 30
+num_graphs = 25
 
 num_nodes = [i for i in range(15, 201, 15)]
 # num_nodes = [i for i in range(100, 161, 15)]
