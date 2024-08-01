@@ -5,8 +5,8 @@ import os
 from pathlib import Path
 from vllm import LLM, SamplingParams
 from config import *
-from reorder_graph_nodes import reorder_graph_nodes
-from generate_prompt import generate_prompt, generate_engineering_prompt
+from reorder_graph_nodes import reorder_graph_nodes, reorder_baseline
+from generate_prompt import generate_prompt, generate_engineering_prompt, generate_few_shot_prompting
 from Query import Query
 from RAGPipeline import RAGPipeline, Strategy
 import reorder_separate
@@ -68,6 +68,10 @@ def main(args):
                 QAs = list(map(Query, QAs))
 
                 if args.reorder:
+                    if baseline_strategy in['bfs', 'dfs', 'shortest_path']:
+                        print(baseline_strategy)
+                        graph_description = reorder_baseline(
+                            graph_description, reverse_order=reverse_order, mark_strategy=args.mark_strategy, importance_threshold=importance_threshold, importance_prompt=importance_prompt, baseline_strategy=baseline_strategy)
                     if args.reorder_sep:
                         graph_description = reorder_separate.reorder_graph_nodes(
                             graph_description, mark_strategy=args.mark_strategy, importance_threshold=importance_threshold, importance_prompt=importance_prompt)
@@ -75,14 +79,18 @@ def main(args):
                         graph_description = reorder_graph_nodes(
                             graph_description, reverse_order=reverse_order, mark_strategy=args.mark_strategy, importance_threshold=importance_threshold, importance_prompt=importance_prompt)
 
-                if args.description_format in ['Adjacency_matrices', 'Adjacency_list']:
+                if args.description_format in ['Adjacency_matrix', 'Adjacency_list']:
                     graph_description = get_Adjacency_format(graph_description, args.description_format)
-                    print("description_format---------\n",graph_description)
+                    # print("description_format---------\n",graph_description)
                 tokenizer = llm.get_tokenizer()
                 promt_list = []
                 for query in QAs:
                     question_prompt = generate_prompt(query)
-                    if prompt_engineering in ['BAG','COT'] :
+                    if few_shot_prompting:
+            
+                        llm_input = graph_description+'\n' + generate_few_shot_prompting(query)
+                        
+                    elif prompt_engineering in ['BAG','COT'] :
                         llm_input = graph_description+'\n'+ generate_engineering_prompt(query, prompt_engineering)
                         # print("BAG---------",llm_input)
                     elif args.rag:
@@ -95,6 +103,8 @@ def main(args):
                                        
                     else:
                         llm_input = graph_description+'\n'+question_prompt
+                    # print("few---------",llm_input)    
+                    # print("BAG---------",llm_input)
                     promt_list.append(llm_input)
 
                     tokens = tokenizer.tokenize(llm_input)

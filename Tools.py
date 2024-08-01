@@ -65,7 +65,7 @@ def get_Adjacency_format(graph_description, description_format):
     Parameters:
     graph_description (str): The description of the graph.
     description_format (str): The desired format of the adjacency representation.
-                              Options are 'Adjacency_matrices' or 'Adjacency_list'.
+                              Options are 'Adjacency_matrix' or 'Adjacency_list'.
 
     Returns:
     str: A string representation of the graph in the specified format.
@@ -73,7 +73,7 @@ def get_Adjacency_format(graph_description, description_format):
     G = construct_graph(graph_description)
     
     format_functions = {
-        'Adjacency_matrices': lambda G: nx.to_numpy_array(G, dtype=float),
+        'Adjacency_matrix': lambda G: nx.to_numpy_array(G, dtype=float),
         'Adjacency_list': lambda G: list(G.edges(data=True))  # 包含边的权重
     }
     
@@ -83,7 +83,7 @@ def get_Adjacency_format(graph_description, description_format):
     
     formatted_output = format_function(G)
     
-    if description_format == 'Adjacency_matrices':
+    if description_format == 'Adjacency_matrix':
         formatted_output = formatted_output.tolist()  # Convert numpy array to list for better readability
         formatted_output = "\n".join([" ".join(map(str, row)) for row in formatted_output])
     elif description_format == 'Adjacency_list':

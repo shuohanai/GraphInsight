@@ -1,6 +1,6 @@
 import networkx as nx
 import numpy as np
-from config import use_adjusted_threshold
+from config import use_adjusted_threshold, top_rate
 
 def construct_graph(graph_description):
     G = nx.Graph()
@@ -32,25 +32,40 @@ def mark_elements(G, mark_strategy):
         G.edges[edge]['importance'] = edge_centrality[edge]
     return G
 
-def reorder_elements(G, importance_threshold):
+def reorder_elements(G, importance_threshold, top_rate= top_rate):
+    """
+    Reorders the elements of the graph based on their importance and splits them according to the top_rate.
+
+    Parameters:
+    G (networkx.Graph): The input graph.
+    importance_threshold (float): The threshold to determine important nodes.
+    top_rate (float): The rate to split the important nodes. For example, top_rate=0.3 means 30% in the first part and 70% in the second part.
+
+    Returns:
+    tuple: A tuple containing three lists: first_half_important_nodes, non_important_nodes, second_half_important_nodes.
+    """
     nodes_sorted = sorted(G.nodes(data=True), key=lambda x: x[1]['importance'], reverse=True)
     node_threshold_index = int(len(nodes_sorted) * importance_threshold)
     important_nodes = nodes_sorted[:node_threshold_index]
     non_important_nodes = nodes_sorted[node_threshold_index:]
-    mid_index = len(important_nodes) // 2
-    first_half_important_nodes = important_nodes[:mid_index]
-    second_half_important_nodes = important_nodes[mid_index:]
+    
+    split_index = int(len(important_nodes) * top_rate)
+    first_half_important_nodes = important_nodes[:split_index]
+    second_half_important_nodes = important_nodes[split_index:]
+    
+    # print("------------first_half_important_nodes----------", first_half_important_nodes)
+    # print("------------second_half_important_nodes----------", second_half_important_nodes)
     return first_half_important_nodes, non_important_nodes, second_half_important_nodes
 
 def calculate_adjusted_importance_threshold(importance_threshold, N, gamma=0.01, lambda_=0.04, kappa=0.03):
 
     return importance_threshold / (1 + gamma * (N - 1) + lambda_ * np.exp(-kappa * N))
 
-def reorder_graph_nodes(graph_description, mark_strategy='pagerank', importance_threshold=0.134, importance_prompt=True):
+def reorder_graph_nodes(graph_description, mark_strategy='pagerank', importance_threshold=0.134, importance_prompt=True, top_rate=top_rate):
     G = construct_graph(graph_description)
     G = mark_elements(G, mark_strategy)
 
-    first_half_important_nodes, non_important_nodes, second_half_important_nodes = reorder_elements(G, importance_threshold)
+    first_half_important_nodes, non_important_nodes, second_half_important_nodes = reorder_elements(G, importance_threshold, top_rate = top_rate)
 
     first_half_edges_to_add = []
     non_important_edges_to_add = []
@@ -116,24 +131,24 @@ def reorder_graph_nodes(graph_description, mark_strategy='pagerank', importance_
 
     return new_graph_description
 
-# Test cases
-graph_description = (
-    "This is an undirected graph with the following edges:\n"
-    "From node 0 to node 1, distance is 3\n"
-    "From node 0 to node 2, distance is 6\n"
-    "From node 1 to node 7, distance is 10\n"
-    "From node 1 to node 6, distance is 2\n"
-    "From node 1 to node 4, distance is 1\n"
-    "From node 2 to node 7, distance is 7\n"
-    "From node 2 to node 6, distance is 3\n"
-    "From node 3 to node 7, distance is 3\n"
-    "From node 3 to node 4, distance is 10\n"
-    "From node 4 to node 6, distance is 5\n"
-    "From node 4 to node 5, distance is 9\n"
-    "From node 6 to node 7, distance is 10\n"
-)
+# # Test cases
+# graph_description = (
+#     "This is an undirected graph with the following edges:\n"
+#     "From node 0 to node 1, distance is 3\n"
+#     "From node 0 to node 2, distance is 6\n"
+#     "From node 1 to node 7, distance is 10\n"
+#     "From node 1 to node 6, distance is 2\n"
+#     "From node 1 to node 4, distance is 1\n"
+#     "From node 2 to node 7, distance is 7\n"
+#     "From node 2 to node 6, distance is 3\n"
+#     "From node 3 to node 7, distance is 3\n"
+#     "From node 3 to node 4, distance is 10\n"
+#     "From node 4 to node 6, distance is 5\n"
+#     "From node 4 to node 5, distance is 9\n"
+#     "From node 6 to node 7, distance is 10\n"
+# )
 
-# Test without reversing the order
-print("Normal order:")
-new_graph_description = reorder_graph_nodes(graph_description, mark_strategy='pagerank', importance_threshold=0.25, importance_prompt=True)
-print(new_graph_description)
+# # Test without reversing the order
+# print("Normal order:")
+# new_graph_description = reorder_graph_nodes(graph_description, mark_strategy='pagerank', importance_threshold=0.25, importance_prompt=True, top_rate=0.5 )
+# print(new_graph_description)

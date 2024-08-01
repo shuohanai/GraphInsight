@@ -7,8 +7,8 @@ from matplotlib import pyplot as plt
 from utils import read_json_files, preprocess_files, plot_line_chart, plot_average_scores_vs_node_count
 from evaluate_model import compute_similarity, evaluate_model
 
-BASE_PATH = '../results/Mistral-7B-Instruct-v0.2/'
-
+# BASE_PATH = '../results/Mistral-7B-Instruct-v0.2_sensi/'
+BASE_PATH = '../results/Qwen2-7B-Instruct/'
 
 def evaluate_all_directories(base_path, directories, graph_type):
     all_results = {}
@@ -35,7 +35,7 @@ def evaluate_all_directories(base_path, directories, graph_type):
 
         all_results[directory] = (nodes_averages, structure_averages, local_qa_averages)
 
-        # print(f"{directory} Overall Average Similarity:", overall_average)
+        print(f"{directory} Overall Average Similarity:", overall_average)
         # print(f"{directory} Average Similarity by Node Count:", nodes_averages)
         # print(f"{directory} Average Similarity by Question Type:", question_averages)
 
