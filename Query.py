@@ -7,7 +7,6 @@ class Query():
         self.answer: str = json_info['A']
 
         self.related_nodes: List[int] = json_info['related_nodes']
-
         # triple: src dst weight
         self.related_edges: List[Tuple[int, int, int]
                                  ] = json_info['related_edges']

@@ -1,6 +1,6 @@
 # 🌟 GraphInsight 🌟
 
-​​GraphInsight​​ is a framework that enhances LLMs' graph comprehension by mitigating positional bias through strategic placement of critical structural information and lightweight external knowledge integration, achieving state-of-the-art performance on diverse graph tasks across varying scales. Code, benchmarks, and multi-step reasoning agent workflows included. 🚀
+​​GraphInsight​​ is a framework that enhances LLMs' graph comprehension by mitigating positional bias through strategic placement of critical structural information and lightweight external knowledge integration, achieving state-of-the-art performance on diverse graph tasks across varying scales. 🚀
 
 ## 📑 Paper
 
@@ -70,15 +70,7 @@ python evaluation/eva_all_strategys.py
 - 📊 Comprehensive evaluation framework
 - ⚙️ Customizable parameters and configurations
 - 📈 Support for various graph types and query formats
-- 🔍 Specialized graph algorithms including:
-  - 🛣️ Shortest path finding
-  - 🌲 Tree structure analysis
-  - 🔄 Graph traversal
-  - 🎨 Graph coloring
-  - 🔄 Hamiltonian cycles
-  - 🌊 Max flow problems
-  - 🔀 Eulerian paths
-  - 🧩 Bipartite graph analysis
+
 
 ## 📄 License
 

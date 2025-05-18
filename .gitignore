@@ -1,4 +1,5 @@
 .vscode
+.bashrcsource
 __pycache__
 output*
 tmp*
