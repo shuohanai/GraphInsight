@@ -1,57 +1,41 @@
 
 ############################################
 # region Args config
+import os
+
+
 n = 2
 best_of = 5
 temperature = 0.05
 top_p = 0.95
 frequency_penalty = 0.1
-max_tokens = 20000
-# # model_path = '/raid/share_files/models/Mistral-7B-Instruct-v0.2'
-# model_path = '/back-up/LLMs/qwen/Qwen2-7B-Instruct'
-# # model_path = '/back-up/LLMs/llama3/Meta-Llama-3.1-70B-Instruct'
-# model_path = '/back-up/LLMs/llama3/Meta-Llama-3.1-70B-Instruct'
-# # model_path = '/back-up/LLMs/qwen/Qwen2-7B-Instruct'
-            
-# model_path = '/raid/share_files/models/Llama-3-8B-Instruct-262k'
-model_path = '/back-up/LLMs/llama3/Meta-Llama-3.1-8B-Instruct'
+max_tokens = 4096
 
-input_format= "Text description"
+os.environ['CUDA_VISIBLE_DEVICES'] = '2'
+model_path = '/back-up/LLMs/llama3/Meta-Llama-3-8B-Instruct'
+
+input_format ="rag+ Position Optimization"
 
 tensor_parallel_size = 1
 trust_remote_code = True
 gpu_memory_utilization = 0.44
 enforce_eager = True
 reorder_strategy = "importance"
-mark_strategy = "pagerank"
-emphasize = True
-############################################
+mark_strategy = "edge_betweenness"
+# mark_strategy = "node_betweenness"
+
+emphasize = True  # no use
+
 importance_prompt = True
 separate_inference_list = False
 
-# prompt_engineering = 'BAG'
-prompt_engineering = 'No strategy'
-description_format = 'Normal'
-# description_format = 'Adjacency_matrix'
-# ['Adjacency_matrix', 'Adjacency_list']
-rag = False
-reorder =  True
-reorder_sep =  False
+gamma, lambda_, kappa = 0.08, 0.04, 0.03
+top_rate = 0.65
+use_adjusted_threshold = True
 
-# endregion
-gamma, lambda_, kappa = 0.01, 0.04, 0.03
-
-baseline_strategy= 'shortest_path'
-# baseline_strategy= 'no'
-few_shot_prompting = False
-
-top_rate = 0.3
-use_adjusted_threshold =  True
-
-
-
-
-# Input Formats 对应的配置字典
+importance_threshold = 0.45
+# use_adjusted_threshold = False
+# Input Formats 
 input_formats_dict = {
     "Text description": {
         "prompt_engineering": "No strategy",
@@ -98,7 +82,7 @@ input_formats_dict = {
         "baseline_strategy": "dfs",
         "few_shot_prompting": False
     },
-    "Text description+Shorstest": {
+    "Text description+Shortest": {
         "prompt_engineering": "No strategy",
         "description_format": "Normal",
         "rag": False,
@@ -107,6 +91,15 @@ input_formats_dict = {
         "baseline_strategy": "shortest_path",
         "few_shot_prompting": False
     },
+    "Random Walk": {
+        "prompt_engineering": "No strategy",
+        "description_format": "Normal",
+        "rag": False,
+        "reorder": False,
+        "reorder_sep": False,
+        "baseline_strategy": "random_walk",
+        "few_shot_prompting": False
+    },    
     "Text description+BAG": {
         "prompt_engineering": "BAG",
         "description_format": "Normal",
@@ -163,38 +156,28 @@ input_formats_dict = {
     }
 }
 
-
-
-
-params = {
-    "prompt_engineering": prompt_engineering,
-    "description_format": description_format,
-    "rag": rag,
-    "reorder": reorder,
-    "reorder_sep": reorder_sep,
-    "baseline_strategy": baseline_strategy,
-    "few_shot_prompting": few_shot_prompting
-}
-
-def update_params(input_format, params, input_formats_dict):
+def update_params(input_format, input_formats_dict):
     if input_format in input_formats_dict:
-        config = input_formats_dict[input_format]
-        params.update(config)  # 更新参数字典
-    return params
+        return input_formats_dict[input_format]
+    else:
+        raise ValueError(f"Invalid input_format: {input_format}")
 
-# 假设我们需要根据 'Text description' 格式更新参数
-updated_params = update_params(input_format, params, input_formats_dict)
 
-# 将更新后的参数值重新赋值给原本的变量
-prompt_engineering = updated_params["prompt_engineering"]
-description_format = updated_params["description_format"]
-rag = updated_params["rag"]
-reorder = updated_params["reorder"]
-reorder_sep = updated_params["reorder_sep"]
-baseline_strategy = updated_params["baseline_strategy"]
-few_shot_prompting = updated_params["few_shot_prompting"]
+try:
+    params = update_params(input_format, input_formats_dict)
+except ValueError as e:
+    print(e)
+    params = {}  
 
-# 输出更新后的变量值进行验证
+
+prompt_engineering = params.get("prompt_engineering", "No strategy")
+description_format = params.get("description_format", "Normal")
+rag = params.get("rag", False)
+reorder = params.get("reorder", False)
+reorder_sep = params.get("reorder_sep", False)
+baseline_strategy = params.get("baseline_strategy", "no")
+few_shot_prompting = params.get("few_shot_prompting", False)
+
 
 print(f"input_format: {input_format}")
 print(f"prompt_engineering: {prompt_engineering}")

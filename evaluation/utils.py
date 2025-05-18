@@ -85,37 +85,121 @@ def plot_line_chart(data, title, xlabel, ylabel, filename):
     plt.savefig(filename)
     plt.clf()
 
+import matplotlib.pyplot as plt
+
+import os
+from matplotlib.ticker import MultipleLocator
+
+# 设置全局字体为 DejaVu Serif
+plt.rcParams['font.family'] = 'DejaVu Serif'
+
 def plot_average_scores_vs_node_count(all_results, base_directory):
     # Plot structure QA similarity vs node count
-    plt.figure()
-    for directory, (nodes_averages, structure_averages, local_qa_averages) in all_results.items():
+    fig, ax = plt.subplots(figsize=(12, 10))  # 增加图表尺寸
+    colors = plt.get_cmap('tab10').colors  # 使用tab10颜色映射
+
+    for i, (directory, (nodes_averages, structure_averages, local_qa_averages)) in enumerate(all_results.items()):
         labels = sorted(structure_averages.keys(), key=lambda x: int(x))
         structure_values = [structure_averages[label] for label in labels]
-        # print('---------------structure_averages----', all_results)
+        
+        # 绘制曲线
+        ax.plot(labels, structure_values, label=f'{directory}', color=colors[i % len(colors)], linewidth=4, zorder=1)
+        
+        # 绘制加粗的数据点
+        ax.scatter(labels, structure_values, s=150, edgecolor='black', linewidth=2.9, color=colors[i % len(colors)], zorder=2)
 
-        plt.plot(labels, structure_values, marker='o', linestyle='-', label=f'{directory} - Structure QA')
+    # 设置横轴刻度间距为25
+    ax.xaxis.set_major_locator(MultipleLocator(25))
 
-    plt.title('Average Structure QA score vs Node count')
-    plt.xlabel('Node count')
-    plt.ylabel('Average score')
-    plt.xticks(rotation='vertical')
-    plt.legend()
-    plt.tight_layout()
-    plt.savefig(os.path.join(base_directory, 'structure_qa_vs_node_count.pdf'))
+    # 添加图例、标签和标题
+    ax.set_xlabel('Node count', fontsize=27, fontweight='bold')
+    ax.set_ylabel('Average score', fontsize=27, fontweight='bold')
+
+    # 获取图例句柄和标签
+    handles, labels = ax.get_legend_handles_labels()
+
+    # 按标签降序排序
+    sorted_handles_labels = sorted(zip(handles, labels), key=lambda x: x[1], reverse=True)
+    handles, labels = zip(*sorted_handles_labels)
+
+    # 添加排序后的图例
+    ax.legend(handles, labels, fontsize=22, loc='best')
+
+    ax.grid(True, linestyle='--', alpha=0.6)
+
+    # 设置 x 和 y 轴刻度标签的字体大小
+    ax.tick_params(axis='x', labelsize=27)
+    ax.tick_params(axis='y', labelsize=27)
+
+    # 设置 x 和 y 轴刻度标签的字体粗细
+    ax.xaxis.label.set_fontweight('bold')
+    ax.yaxis.label.set_fontweight('bold')
+
+    # 设置坐标轴样式
+    ax.spines['bottom'].set_linewidth(2)
+    ax.spines['left'].set_linewidth(2)
+
+    # 设置背景颜色并保留网格
+    ax.set_facecolor((1, 1, 1, 0.8))  # 设置背景颜色为白色，透明度为0.8
+
+    # 调整布局
+    plt.tight_layout(pad=3.0)  # 增加布局的填充
+
+    # 保存图像
+    plt.savefig(os.path.join(base_directory, 'structure_qa_vs_node_count.pdf'), format='pdf', dpi=300)
     plt.clf()
 
     # Plot local QA similarity vs node count
-    plt.figure()
-    for directory, (nodes_averages, structure_averages, local_qa_averages) in all_results.items():
+    fig, ax = plt.subplots(figsize=(12, 10))  # 增加图表尺寸
+    colors = plt.get_cmap('tab10').colors  # 使用tab10颜色映射
+
+    for i, (directory, (nodes_averages, structure_averages, local_qa_averages)) in enumerate(all_results.items()):
         labels = sorted(local_qa_averages.keys(), key=lambda x: int(x))
         local_values = [local_qa_averages[label] for label in labels]
-        plt.plot(labels, local_values, marker='o', linestyle='-', label=f'{directory} - Local QA')
+        
+        # 绘制曲线
+        ax.plot(labels, local_values, label=f'{directory}', color=colors[i % len(colors)], linewidth=4, zorder=1)
+        
+        # 绘制加粗的数据点
+        ax.scatter(labels, local_values, s=150, edgecolor='black', linewidth=2.9, color=colors[i % len(colors)], zorder=2)
 
-    plt.title('Average Local QA score vs Node count')
-    plt.xlabel('Node count')
-    plt.ylabel('Average score')
-    plt.xticks(rotation='vertical')
-    plt.legend()
-    plt.tight_layout()
-    plt.savefig(os.path.join(base_directory, 'local_qa_vs_node_count.pdf'))
+    # 设置横轴刻度间距为25
+    ax.xaxis.set_major_locator(MultipleLocator(25))
+
+    # 添加图例、标签和标题
+    ax.set_xlabel('Node count', fontsize=27, fontweight='bold')
+    ax.set_ylabel('Score', fontsize=27, fontweight='bold')
+
+    # 获取图例句柄和标签
+    handles, labels = ax.get_legend_handles_labels()
+
+    # 按标签降序排序
+    sorted_handles_labels = sorted(zip(handles, labels), key=lambda x: x[1], reverse=True)
+    handles, labels = zip(*sorted_handles_labels)
+
+    # 添加排序后的图例
+    ax.legend(handles, labels, fontsize=22, loc='best')
+
+    ax.grid(True, linestyle='--', alpha=0.6)
+
+    # 设置 x 和 y 轴刻度标签的字体大小
+    ax.tick_params(axis='x', labelsize=27)
+    ax.tick_params(axis='y', labelsize=27)
+
+    # 设置 x 和 y 轴刻度标签的字体粗细
+    ax.xaxis.label.set_fontweight('bold')
+    ax.yaxis.label.set_fontweight('bold')
+
+    # 设置坐标轴样式
+    ax.spines['bottom'].set_linewidth(2)
+    ax.spines['left'].set_linewidth(2)
+
+    # 设置背景颜色并保留网格
+    ax.set_facecolor((1, 1, 1, 0.8))  # 设置背景颜色为白色，透明度为0.8
+
+    # 调整布局
+    plt.tight_layout(pad=3.0)  # 增加布局的填充
+
+    # 保存图像
+    plt.savefig(os.path.join(base_directory, 'local_qa_vs_node_count.pdf'), format='pdf', dpi=300)
     plt.clf()

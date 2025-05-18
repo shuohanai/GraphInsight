@@ -4,16 +4,13 @@ from Query import Query
 PromptsMap = {
     # Structure QA
     "node_number": 'Q: {question}\nPlease provide the answer directly without the reasoning process. \nA: ',
-    # "average_degree": 'Q: {question}\nPlease provide the answer directly without the reasoning process. Round the result to one decimal place. \nA: ',
     "is_connected": 'Q: {question}\nPlease provide the answer directly without the reasoning process. \nA: ',
-    # "similarity": 'Q: {question}\nPlease provide the answer directly without the reasoning process. Output the triplet of this graph in JSON format directly as: {{"triple": [[node_A, node_B, weight]]}} \nA: ',
     "exist_cycle": 'Q: {question}\nPlease provide the answer of "Yes" or "No" directly without the reasoning process. \nA: ',
     "max_weight": 'Q: {question}\nPlease provide the answer directly without the reasoning process. \nA: ',
     "max_n_degree_node": 'Q: {question}\nPlease provide the answer directly without the reasoning process. List the answers in the format of "[1, 2, ...]"".\nA: ',
     # Local QA
     "direct_connection": 'Q: {question}\nPlease provide the answer of "Yes" or "No" directly without the reasoning process. \nA: ',
     "node_degree": 'Q: {question}\nPlease provide the answer directly without the reasoning process. \nA: ',
-    # "sum_of_degrees": 'Q: {question}\nPlease provide the answer directly without the reasoning process. \nA: ',
     "is_leaf_node": 'Q: {question}\nPlease provide the answer of "Yes" or "No" directly without the reasoning process. \nA: ',
     "is_even_degree": 'Q: {question}\nPlease provide the answer of "Yes" or "No" directly without the reasoning process. \nA: ',
     "neighbor_nodes": 'Q: {question}\nPlease provide the answer directly without the reasoning process. \nA: ',
@@ -53,49 +50,51 @@ def generate_engineering_prompt(query: Query, prompt_engineering: str):
     return base.format(question=query.question)
 
 
+       
 few_shot_map = {
-        'node_number': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2), (2, 3), (3, 4)\nA: There are 4 nodes.\nExample 2:\nGraph: (1, 2), (2, 3)\nA: There are 3 nodes.',
-        
-        'is_connected': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2), (2, 3), (3, 4)\nA: Yes, the graph is connected.\nExample 2:\nGraph: (1, 2), (3, 4)\nA: No, the graph is not connected.',
-        
-        'exist_cycle': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2), (2, 3), (3, 1)\nA: Yes, the graph contains a cycle.\nExample 2:\nGraph: (1, 2), (2, 3), (3, 4)\nA: No, the graph does not contain a cycle.',
-        
-        'max_weight': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2, 5), (2, 3, 10), (3, 4, 3)\nA: The maximum weight is 10.\nExample 2:\nGraph: (1, 2, 4), (2, 3, 6)\nA: The maximum weight is 6.',
-        
-        'max_n_degree_node': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2), (2, 3), (2, 4), (3, 4)\nA: The node with the highest degree is node 2 with degree 3.\nExample 2:\nGraph: (1, 2), (2, 3)\nA: The nodes with the highest degrees are node 1 and node 3 with degree 1.',
-        
-        'direct_connection': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2), (2, 3)\nU: 1, V: 2\nA: Yes, there is a direct connection.\nExample 2:\nGraph: (1, 2), (3, 4)\nU: 1, V: 3\nA: No, there is no direct connection.',
-        
-        'node_degree': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2), (2, 3), (2, 4)\nN: 2\nA: The degree of node 2 is 3.\nExample 2:\nGraph: (1, 2), (3, 4)\nN: 1\nA: The degree of node 1 is 1.',
-        
-        'is_leaf_node': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2), (2, 3)\nN: 1\nA: Yes, node 1 is a leaf node.\nExample 2:\nGraph: (1, 2), (2, 3), (3, 4)\nN: 2\nA: No, node 2 is not a leaf node.',
-        
-        'is_even_degree': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2), (2, 3), (2, 4)\nN: 2\nA: Yes, node 2 has an even degree.\nExample 2:\nGraph: (1, 2), (3, 4)\nN: 1\nA: No, node 1 does not have an even degree.',
-        
-        'neighbor_nodes': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2), (2, 3), (2, 4)\nN: 2\nA: The neighbors of node 2 are nodes 1, 3, and 4.\nExample 2:\nGraph: (1, 2), (3, 4)\nN: 1\nA: The neighbor of node 1 is node 2.',
-        
-        'common_neighbors': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2), (2, 3), (2, 4)\nU: 1, V: 3\nA: Yes, the common neighbor is node 2.\nExample 2:\nGraph: (1, 2), (3, 4)\nU: 1, V: 3\nA: No, there are no common neighbors.',
-        
-        'degree_vs': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2), (2, 3), (2, 4)\nU: 2, V: 3\nA: Yes, the degree of node 2 is greater than the degree of node 3.\nExample 2:\nGraph: (1, 2), (3, 4)\nU: 1, V: 3\nA: No, the degree of node 1 is not greater than the degree of node 3.',
-        
-        'edge_weight': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2, 5), (2, 3, 10)\nU: 1, V: 2\nA: The weight of the edge between node 1 and node 2 is 5.\nExample 2:\nGraph: (1, 2, 4), (2, 3, 6)\nU: 2, V: 3\nA: The weight of the edge between node 2 and node 3 is 6.',
-        
-        'find_all_connected_edges': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2), (2, 3), (3, 4)\nEdge: (2, 3)\nA: The edges connected to (2, 3) are (1, 2) and (3, 4).\nExample 2:\nGraph: (1, 2), (2, 3), (2, 4)\nEdge: (2, 4)\nA: The edges connected to (2, 4) are (1, 2) and (2, 3).',
-        
-        'is_complete_subgraph': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2), (2, 3), (1, 3)\nNodes: [1, 2, 3]\nA: Yes, these nodes form a complete subgraph.\nExample 2:\nGraph: (1, 2), (2, 3)\nNodes: [1, 2, 3]\nA: No, these nodes do not form a complete subgraph.',
-        
-        'find_highest_degree_neighbor_of_neighbors': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2), (2, 3), (2, 4)\nNode: 1\nA: The highest-degree neighbor\'s neighbor is node 2 with degree 3.\nExample 2:\nGraph: (1, 2), (2, 3)\nNode: 1\nA: The highest-degree neighbor\'s neighbor is node 2 with degree 2.',
-        
-        'find_third_order_neighbors': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2), (2, 3), (3, 4)\nNode: 1\nA: The third-order neighbor is node 4.\nExample 2:\nGraph: (1, 2), (2, 3), (3, 4), (4, 5)\nNode: 1\nA: The third-order neighbors are nodes 4 and 5.',
-        
-        'find_direct_neighbors_of_specified_node': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2), (2, 3), (3, 4)\nNode: 2, Specified Node: 3\nA: The neighbor of node 2 that is directly connected to node 3 is node 2.\nExample 2:\nGraph: (1, 2), (3, 4)\nNode: 1, Specified Node: 2\nA: The neighbor of node 1 that is directly connected to node 2 is node 1.',
-        
-        'find_connected_neighbor_pairs': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2), (2, 3), (3, 4)\nNode: 2\nA: The connected pairs among the neighbors of node 2 are (1, 3).\nExample 2:\nGraph: (1, 2), (2, 3), (2, 4)\nNode: 2\nA: The connected pairs among the neighbors of node 2 are (1, 3), (1, 4), and (3, 4).',
-        
-        'find_triangles': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2), (2, 3), (3, 1)\nNode: 1\nA: The triangle formed with node 1 is (1, 2, 3).\nExample 2:\nGraph: (1, 2), (2, 3), (3, 4)\nNode: 1\nA: There are no triangles formed with node 1.',
-        
-        'find_common_neighbors_of_edge_nodes': 'Q: {question}\nA:\n Example 1:\nGraph: (1, 2), (2, 3), (3, 1)\nEdge: (1, 2)\nA: The common neighbors of nodes 1 and 2 are node 3.\nExample 2:\nGraph: (1, 2), (3, 4)\nEdge: (1, 2)\nA: There are no common neighbors of nodes 1 and 2.'
-    }
+    "node_number": 'Example 1:\nGraph: (1, 2), (2, 3), (3, 4)\nA: There are 4 nodes.\nExample 2:\nGraph: (1, 2), (2, 3)\nA: There are 3 nodes.\nQ: {question}\nA: ',
+    
+    "is_connected": 'Example 1:\nGraph: (1, 2), (2, 3), (3, 4)\nA: Yes, the graph is connected.\nExample 2:\nGraph: (1, 2), (3, 4)\nA: No, the graph is not connected.\nQ: {question}\nA: ',
+    
+    "exist_cycle": 'Example 1:\nGraph: (1, 2), (2, 3), (3, 1)\nA: Yes, the graph contains a cycle.\nExample 2:\nGraph: (1, 2), (2, 3), (3, 4)\nA: No, the graph does not contain a cycle.\nQ: {question}\nA: ',
+    
+    "max_weight": 'Example 1:\nGraph: (1, 2, 5), (2, 3, 10), (3, 4, 3)\nA: The maximum weight is 10.\nExample 2:\nGraph: (1, 2, 4), (2, 3, 6)\nA: The maximum weight is 6.\nQ: {question}\nA: ',
+    
+    "max_n_degree_node": 'Example 1:\nGraph: (1, 2), (2, 3), (2, 4), (3, 4)\nA: The node with the highest degree is node 2 with degree 3.\nExample 2:\nGraph: (1, 2), (2, 3)\nA: The nodes with the highest degrees are node 1 and node 3 with degree 1.\nQ: {question}\nA: ',
+    
+    "direct_connection": 'Example 1:\nGraph: (1, 2), (2, 3)\nU: 1, V: 2\nA: Yes, there is a direct connection.\nExample 2:\nGraph: (1, 2), (3, 4)\nU: 1, V: 3\nA: No, there is no direct connection.\nQ: {question}\nA: ',
+    
+    "node_degree": 'Example 1:\nGraph: (1, 2), (2, 3), (2, 4)\nN: 2\nA: The degree of node 2 is 3.\nExample 2:\nGraph: (1, 2), (3, 4)\nN: 1\nA: The degree of node 1 is 1.\nQ: {question}\nA: ',
+    
+    "is_leaf_node": 'Example 1:\nGraph: (1, 2), (2, 3)\nN: 1\nA: Yes, node 1 is a leaf node.\nExample 2:\nGraph: (1, 2), (2, 3), (3, 4)\nN: 2\nA: No, node 2 is not a leaf node.\nQ: {question}\nA: ',
+    
+    "is_even_degree": 'Example 1:\nGraph: (1, 2), (2, 3), (2, 4)\nN: 2\nA: Yes, node 2 has an even degree.\nExample 2:\nGraph: (1, 2), (3, 4)\nN: 1\nA: No, node 1 does not have an even degree.\nQ: {question}\nA: ',
+    
+    "neighbor_nodes": 'Example 1:\nGraph: (1, 2), (2, 3), (2, 4)\nN: 2\nA: The neighbors of node 2 are nodes 1, 3, and 4.\nExample 2:\nGraph: (1, 2), (3, 4)\nN: 1\nA: The neighbor of node 1 is node 2.\nQ: {question}\nA: ',
+    
+    "common_neighbors": 'Example 1:\nGraph: (1, 2), (2, 3), (2, 4)\nU: 1, V: 3\nA: Yes, the common neighbor is node 2.\nExample 2:\nGraph: (1, 2), (3, 4)\nU: 1, V: 3\nA: No, there are no common neighbors.\nQ: {question}\nA: ',
+    
+    "degree_vs": 'Example 1:\nGraph: (1, 2), (2, 3), (2, 4)\nU: 2, V: 3\nA: Yes, the degree of node 2 is greater than the degree of node 3.\nExample 2:\nGraph: (1, 2), (3, 4)\nU: 1, V: 3\nA: No, the degree of node 1 is not greater than the degree of node 3.\nQ: {question}\nA: ',
+    
+    "edge_weight": 'Example 1:\nGraph: (1, 2, 5), (2, 3, 10)\nU: 1, V: 2\nA: The weight of the edge between node 1 and node 2 is 5.\nExample 2:\nGraph: (1, 2, 4), (2, 3, 6)\nU: 2, V: 3\nA: The weight of the edge between node 2 and node 3 is 6.\nQ: {question}\nA: ',
+    
+    "find_all_connected_edges": 'Example 1:\nGraph: (1, 2), (2, 3), (3, 4)\nEdge: (2, 3)\nA: The edges connected to (2, 3) are (1, 2) and (3, 4).\nExample 2:\nGraph: (1, 2), (2, 3), (2, 4)\nEdge: (2, 4)\nA: The edges connected to (2, 4) are (1, 2) and (2, 3).\nQ: {question}\nA: ',
+    
+    "is_complete_subgraph": 'Example 1:\nGraph: (1, 2), (2, 3), (1, 3)\nNodes: [1, 2, 3]\nA: Yes, these nodes form a complete subgraph.\nExample 2:\nGraph: (1, 2), (2, 3)\nNodes: [1, 2, 3]\nA: No, these nodes do not form a complete subgraph.\nQ: {question}\nA: ',
+    
+    "find_highest_degree_neighbor_of_neighbors": 'Example 1:\nGraph: (1, 2), (2, 3), (2, 4)\nNode: 1\nA: The highest-degree neighbor\'s neighbor is node 2 with degree 3.\nExample 2:\nGraph: (1, 2), (2, 3)\nNode: 1\nA: The highest-degree neighbor\'s neighbor is node 2 with degree 2.\nQ: {question}\nA: ',
+    
+    "find_third_order_neighbors": 'Example 1:\nGraph: (1, 2), (2, 3), (3, 4)\nNode: 1\nA: The third-order neighbor is node 4.\nExample 2:\nGraph: (1, 2), (2, 3), (3, 4), (4, 5)\nNode: 1\nA: The third-order neighbors are nodes 4 and 5.\nQ: {question}\nA: ',
+    
+    "find_direct_neighbors_of_specified_node": 'Example 1:\nGraph: (1, 2), (2, 3), (3, 4)\nNode: 2, Specified Node: 3\nA: The neighbor of node 2 that is directly connected to node 3 is node 2.\nExample 2:\nGraph: (1, 2), (3, 4)\nNode: 1, Specified Node: 2\nA: The neighbor of node 1 that is directly connected to node 2 is node 1.\nQ: {question}\nA: ',
+    
+    "find_connected_neighbor_pairs": 'Example 1:\nGraph: (1, 2), (2, 3), (3, 4)\nNode: 2\nA: The connected pairs among the neighbors of node 2 are (1, 3).\nExample 2:\nGraph: (1, 2), (2, 3), (2, 4)\nNode: 2\nA: The connected pairs among the neighbors of node 2 are (1, 3), (1, 4), and (3, 4).\nQ: {question}\nA: ',
+    
+    "find_triangles": 'Example 1:\nGraph: (1, 2), (2, 3), (3, 1)\nNode: 1\nA: The triangle formed with node 1 is (1, 2, 3).\nExample 2:\nGraph: (1, 2), (2, 3), (3, 4)\nNode: 1\nA: There are no triangles formed with node 1.\nQ: {question}\nA: ',
+    
+    "find_common_neighbors_of_edge_nodes": 'Example 1:\nGraph: (1, 2), (2, 3), (3, 1)\nEdge: (1, 2)\nA: The common neighbors of nodes 1 and 2 are node 3.\nExample 2:\nGraph: (1, 2), (3, 4)\nEdge: (1, 2)\nA: There are no common neighbors of nodes 1 and 2.\nQ: {question}\nA: '
+}
+
 
 
 def generate_few_shot_prompting(query: Query):
@@ -107,7 +106,6 @@ def generate_few_shot_prompting(query: Query):
     return base.format(question=query.question)
     
     # return few_shot_map
-
 
 
 def one_shot_prompt(graph_type):

@@ -13,7 +13,7 @@ class Strategy(Enum):
 
 RAG_strategy = {
     # Structure QA
-    "node_number": Strategy.NODE,
+    "node_number": Strategy.NONE,
     # "average_degree": Strategy.DEGREE,
     "is_connected": Strategy.NONE,
     # "similarity": Strategy.NONE,

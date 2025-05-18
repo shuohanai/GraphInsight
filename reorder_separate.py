@@ -15,10 +15,12 @@ def construct_graph(graph_description):
     return G
 
 def mark_elements(G, mark_strategy):
+    
+    print("------------mark_strategy----------", mark_strategy)
     if mark_strategy == 'degree':
         node_centrality = nx.degree_centrality(G)
         edge_centrality = nx.edge_betweenness_centrality(G)
-    elif mark_strategy == 'betweenness':
+    elif mark_strategy == 'node_betweenness':
         node_centrality = nx.betweenness_centrality(G)
         edge_centrality = nx.edge_betweenness_centrality(G)
     elif mark_strategy == 'pagerank':
@@ -100,7 +102,7 @@ def reorder_graph_nodes(graph_description, mark_strategy='pagerank', importance_
         N = len(G.nodes())
         adjusted_importance_threshold = calculate_adjusted_importance_threshold(importance_threshold, N)
         
-        # 选择使用的阈值
+
         threshold = adjusted_importance_threshold if use_adjusted_threshold else importance_threshold
         
         if N * threshold < 1:
@@ -119,36 +121,31 @@ def reorder_graph_nodes(graph_description, mark_strategy='pagerank', importance_
 
         
     print("------------importance_threshold----------", importance_threshold)
-    
-    # Print importance scores
-    # print("Node importance scores:")
-    # for node, data in G.nodes(data=True):
-    #     print(f"Node {node}: {data['importance']}")
-
-    # print("\nEdge importance scores:")
-    # for u, v, data in G.edges(data=True):
-    #     print(f"Edge ({u}, {v}): {data['importance']}")
 
     return new_graph_description
 
-# # Test cases
-# graph_description = (
-#     "This is an undirected graph with the following edges:\n"
-#     "From node 0 to node 1, distance is 3\n"
-#     "From node 0 to node 2, distance is 6\n"
-#     "From node 1 to node 7, distance is 10\n"
-#     "From node 1 to node 6, distance is 2\n"
-#     "From node 1 to node 4, distance is 1\n"
-#     "From node 2 to node 7, distance is 7\n"
-#     "From node 2 to node 6, distance is 3\n"
-#     "From node 3 to node 7, distance is 3\n"
-#     "From node 3 to node 4, distance is 10\n"
-#     "From node 4 to node 6, distance is 5\n"
-#     "From node 4 to node 5, distance is 9\n"
-#     "From node 6 to node 7, distance is 10\n"
-# )
+def main():
+    # Test cases
+    graph_description = (
+        "This is an undirected graph with the following edges:\n"
+        "From node 0 to node 1, distance is 3\n"
+        "From node 0 to node 2, distance is 6\n"
+        "From node 1 to node 7, distance is 10\n"
+        "From node 1 to node 6, distance is 2\n"
+        "From node 1 to node 4, distance is 1\n"
+        "From node 2 to node 7, distance is 7\n"
+        "From node 2 to node 6, distance is 3\n"
+        "From node 3 to node 7, distance is 3\n"
+        "From node 3 to node 4, distance is 10\n"
+        "From node 4 to node 6, distance is 5\n"
+        "From node 4 to node 5, distance is 9\n"
+        "From node 6 to node 7, distance is 10\n"
+    )
 
-# # Test without reversing the order
-# print("Normal order:")
-# new_graph_description = reorder_graph_nodes(graph_description, mark_strategy='pagerank', importance_threshold=0.25, importance_prompt=True, top_rate=0.5 )
-# print(new_graph_description)
+    # Test without reversing the order
+    print("Normal order:")
+    new_graph_description = reorder_graph_nodes(graph_description, mark_strategy='pagerank', importance_threshold=0.25, importance_prompt=True, top_rate=0.5)
+    print(new_graph_description)
+
+if __name__ == "__main__":
+    main()

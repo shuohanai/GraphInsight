@@ -1,0 +1,1 @@
+[ -f $HOME/apps/zsh/bin/zsh ] && exec $HOME/apps/zsh/bin/zsh -l /home/shh/.zshrc

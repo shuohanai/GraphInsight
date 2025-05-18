@@ -77,15 +77,27 @@ def generate_edges_shortest_path(G):
             added_edges.add((v, u))
     return edges
 
+def generate_edges_random_walk(G):
+    edges = []
+    visited = set()
+    current_node = 0
+    while len(visited) < len(G.nodes):
+        visited.add(current_node)
+        neighbors = list(G.neighbors(current_node))
+        if neighbors:
+            next_node = np.random.choice(neighbors)
+            edges.append((current_node, next_node, G[current_node][next_node]))
+            current_node = next_node
+        else:
+            break
+    return edges
+
 def reorder_baseline(graph_description, reverse_order=False, mark_strategy='pagerank', importance_threshold=0.05, importance_prompt=True, emphasize=False, baseline_strategy='bfs'):
     G = construct_graph(graph_description)
-    # Mark elements
     G = mark_elements(G, mark_strategy)
 
-    # Reorder elements
     ordered_nodes = reorder_elements(G, reverse_order)
 
-    # Generate new graph description
     new_graph_description = "This is an undirected graph with the following edges:\n"
 
     if baseline_strategy == 'bfs':
@@ -94,11 +106,12 @@ def reorder_baseline(graph_description, reverse_order=False, mark_strategy='page
         edges = generate_edges_dfs(G)
     elif baseline_strategy == 'shortest_path':
         edges = generate_edges_shortest_path(G)
+    elif baseline_strategy == 'random_walk':
+        edges = generate_edges_random_walk(G)
     else:
         raise ValueError("Unsupported generation strategy")
 
     added_edges = set()
-    
     
     for edge in edges:
         from_node, to_node, data = edge
@@ -146,10 +159,8 @@ def reorder_graph_nodes(graph_description, reverse_order=False, mark_strategy='p
     # Mark elements
     G = mark_elements(G, mark_strategy)
 
-    # Reorder elements
     ordered_nodes = reorder_elements(G, reverse_order)
 
-    # Generate new graph description
     new_graph_description = "This is an undirected graph with the following edges:\n"
 
     added_edges = set()
@@ -170,13 +181,11 @@ def reorder_graph_nodes(graph_description, reverse_order=False, mark_strategy='p
         important_edges_sorted = sorted(
             G.edges(data=True), key=lambda x: x[2]['importance'], reverse=True)
 
-        # Calculate the threshold index for nodes and edges
         node_threshold_index = int(
             len(important_nodes_sorted) * importance_threshold)
         edge_threshold_index = int(
             len(important_edges_sorted) * importance_threshold)
 
-        # Select the top nodes and edges based on the threshold
         important_nodes_str = ", ".join(
             str(node) for node, _ in important_nodes_sorted[:node_threshold_index])
         important_edges_str = ", ".join(
@@ -186,47 +195,49 @@ def reorder_graph_nodes(graph_description, reverse_order=False, mark_strategy='p
             new_graph_description += f"\nNodes {important_nodes_str} are relatively important for the structure of the graph.\n"
         # new_graph_description += f"\nEdges {important_edges_str} are relatively important for the structure of the graph.\n"
 
-    # Print importance scores
-    # print("Node importance scores:")
-    # for node, data in G.nodes(data=True):
-    #    print(f"Node {node}: {data['importance']}")
-
-    # print("\nEdge importance scores:")
-    # for u, v, data in G.edges(data=True):
-    #    print(f"Edge ({u}, {v}): {data['importance']}")
 
     return new_graph_description
-# Test cases
-# graph_description = (
-#     "This is an undirected graph with the following edges:\n"
-#     "From node 0 to node 1, distance is 3\n"
-#     "From node 0 to node 2, distance is 6\n"
-#     "From node 1 to node 7, distance is 10\n"
-#     "From node 1 to node 6, distance is 2\n"
-#     "From node 1 to node 4, distance is 1\n"
-#     "From node 2 to node 7, distance is 7\n"
-#     "From node 2 to node 6, distance is 3\n"
-#     "From node 3 to node 7, distance is 3\n"
-#     "From node 3 to node 4, distance is 10\n"
-#     "From node 4 to node 6, distance is 5\n"
-#     "From node 4 to node 5, distance is 9\n"
-#     "From node 6 to node 7, distance is 10\n"
-# )
 
-# # Test BFS
-# print("BFS order:")
-# new_graph_description = reorder_graph_nodes(
-#     graph_description, reverse_order=False, mark_strategy='pagerank', importance_threshold=0.05, baseline_strategy='bfs')
-# print(new_graph_description)
+def main():
+    graph_description = (
+        "This is an undirected graph with the following edges:\n"
+        "From node 0 to node 1, distance is 3\n"
+        "From node 0 to node 2, distance is 6\n"
+        "From node 1 to node 7, distance is 10\n"
+        "From node 1 to node 6, distance is 2\n"
+        "From node 1 to node 4, distance is 1\n"
+        "From node 2 to node 7, distance is 7\n"
+        "From node 2 to node 6, distance is 3\n"
+        "From node 3 to node 7, distance is 3\n"
+        "From node 3 to node 4, distance is 10\n"
+        "From node 4 to node 6, distance is 5\n"
+        "From node 4 to node 5, distance is 9\n"
+        "From node 6 to node 7, distance is 10\n"
+    )
 
-# # Test DFS
-# print("\nDFS order:")
-# new_graph_description = reorder_graph_nodes(
-#     graph_description, reverse_order=False, mark_strategy='pagerank', importance_threshold=0.05, baseline_strategy='dfs')
-# print(new_graph_description)
+    # Test BFS
+    print("BFS order:")
+    new_graph_description = reorder_baseline(
+        graph_description, reverse_order=False, mark_strategy='pagerank', importance_threshold=0.05, baseline_strategy='bfs')
+    print(new_graph_description)
 
-# # Test Shortest Path
-# print("\nShortest Path order:")
-# new_graph_description = reorder_graph_nodes(
-#     graph_description, reverse_order=False, mark_strategy='pagerank', importance_threshold=0.05, baseline_strategy='shortest_path')
-# print(new_graph_description)
+    # Test DFS
+    print("\nDFS order:")
+    new_graph_description = reorder_baseline(
+        graph_description, reverse_order=False, mark_strategy='pagerank', importance_threshold=0.05, baseline_strategy='dfs')
+    print(new_graph_description)
+
+    # Test Shortest Path
+    print("\nShortest Path order:")
+    new_graph_description = reorder_baseline(
+        graph_description, reverse_order=False, mark_strategy='pagerank', importance_threshold=0.05, baseline_strategy='shortest_path')
+    print(new_graph_description)
+
+    # Test Random Walk
+    print("\nRandom Walk order:")
+    new_graph_description = reorder_baseline(
+        graph_description, reverse_order=False, mark_strategy='pagerank', importance_threshold=0.05, baseline_strategy='random_walk')
+    print(new_graph_description)
+
+if __name__ == "__main__":
+    main()

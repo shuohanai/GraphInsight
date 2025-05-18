@@ -17,6 +17,7 @@ def get_args():
                         default=default_args.frequency_penalty, help='Frequency penalty.')
     parser.add_argument('--max_tokens', type=int,
                         default=default_args.max_tokens, help='Maximum number of tokens.')
+    
     parser.add_argument('--model_path', type=str,
                         default=default_args.model_path, help='Path to the model.')
     parser.add_argument('--tensor_parallel_size', type=int,
