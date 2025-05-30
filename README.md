@@ -28,11 +28,6 @@ python create_data/create_data.py
 python main.py
 ```
 
-### 📏 Evaluation
-```bash
-python evaluation/eva_all_strategys.py
-```
-
 ## 📁 Project Structure
 
 ### 📌 Core Files
@@ -80,9 +75,9 @@ See the LICENSE file for details.
 
 See the requirements.txt file for dependencies.
 
-## 📞 Contact
+## 📧 Contact
 
-For questions and feedback about GraphInsight, please create an issue in the repository.
+For questions and feedback about GraphInsight, please contact shuo.han@mail.ustc.edu.cn.
 
 ---
 

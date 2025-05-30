@@ -13,7 +13,6 @@ local*
 *.out
 *.png
 eva/*
-zip_mis/*
 *.xml
 .idea/*
 zip/*
