@@ -1,5 +1,5 @@
 matplotlib==3.9.1
 networkx==3.3
-numpy==2.0.0
+numpy==1.23
 scikit_learn==1.5.1
 vllm==0.5.1
