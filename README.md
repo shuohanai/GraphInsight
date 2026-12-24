@@ -75,6 +75,50 @@ See the LICENSE file for details.
 
 See the requirements.txt file for dependencies.
 
+## Supplementary Notes
+
+Here we provide further details on the experimental configurations of GraphInsight.
+
+
+### Configurations
+
+Two configurations of GraphInsight were explored at different stages of experimentation:
+
+| Configuration | Macro-level Tasks | Micro-level Tasks |
+|---|---|---|
+| Extended | Reorganization + Selective GraphRAG | Reorganization + GraphRAG |
+| Task-specific | Reorganization only | Reorganization + GraphRAG |
+
+In the extended configuration, GraphRAG is not applied uniformly to all macro-level tasks. It is invoked only for those involving specific node or edge information.
+
+### Configuration Used for Each Result
+
+| Result | Configuration | Purpose |
+|---|---|---|
+| Table 1 (Overall Performance) | Extended | To explore the performance GraphInsight can attain when GraphRAG is also available to selected macro-level tasks |
+| Table 2 (Ablation Study) | Task-specific | To analyze the contributions of reorganization and GraphRAG separately |
+| Figures 8–12 (task-level heatmaps in the Appendix) | Task-specific | Consistent with the ablation setting in Table 2 |
+
+### Revised Table 6 (Appendix): Method Rankings
+
+| Model | Task | Raw Seq. | CoT | FS | BAG | BFS | DFS | SP | AL | AM | GraphInsight |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Llama-3-8B-Instruct-262k | Overall | 2 | 9 | 8 | 7 | 4 | 3 | 5 | 6 | 10 | 1 |
+| Llama-3-8B-Instruct-262k | Macro | 3 | 6 | 9 | 8 | 4 | 2 | 5 | 7 | 10 | 1 |
+| Llama-3-8B-Instruct-262k | Micro | 2 | 10 | 8 | 7 | 4 | 3 | 5 | 6 | 9 | 1 |
+| Meta-Llama-3-8B-Instruct | Overall | 5 | 6 | 8 | 7 | 4 | 2 | 3 | 9 | 10 | 1 |
+| Meta-Llama-3-8B-Instruct | Macro | 4 | 7 | 9 | 8 | 3 | 5 | 2 | 6 | 10 | 1 |
+| Meta-Llama-3-8B-Instruct | Micro | 6 | 3 | 8 | 7 | 4 | 2 | 5 | 9 | 10 | 1 |
+| Mistral-7B-Instruct-v0.2 | Overall | 5 | 7 | 9 | 8 | 4 | 3 | 2 | 6 | 10 | 1 |
+| Mistral-7B-Instruct-v0.2 | Macro | 3 | 8 | 2 | 9 | 5 | 6 | 3 | 7 | 10 | 1 |
+| Mistral-7B-Instruct-v0.2 | Micro | 7 | 2 | 9 | 3 | 6 | 4 | 5 | 8 | 10 | 1 |
+| Qwen2-7B-Instruct | Overall | 4 | 3 | 6 | 2 | 7 | 9 | 8 | 5 | 10 | 1 |
+| Qwen2-7B-Instruct | Macro | 6 | 7 | 8 | 1 | 3 | 5 | 4 | 9 | 10 | 2 |
+| Qwen2-7B-Instruct | Micro | 4 | 3 | 5 | 6 | 7 | 8 | 9 | 2 | 10 | 1 |
+| Vicuna-7B-v1.1 | Overall | 5 | 6 | 8 | 7 | 4 | 2 | 2 | 9 | 10 | 1 |
+| Vicuna-7B-v1.1 | Macro | 2 | 6 | 8 | 7 | 3 | 5 | 4 | 9 | 10 | 1 |
+| Vicuna-7B-v1.1 | Micro | 5 | 7 | 6 | 8 | 4 | 2 | 3 | 9 | 10 | 1 |
+
 ## 📧 Contact
 
 For questions and feedback about GraphInsight, please contact shuo.han@mail.ustc.edu.cn.
