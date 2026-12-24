@@ -99,6 +99,8 @@ In the extended configuration, GraphRAG is not applied uniformly to all macro-le
 | Table 2 (Ablation Study) | Task-specific | To analyze the contributions of reorganization and GraphRAG separately |
 | Figures 8–12 (task-level heatmaps in the Appendix) | Task-specific | Consistent with the ablation setting in Table 2 |
 
+The experimental setting in Figure 4 limits RAG to graphs with more than 30 nodes because retrieval can reduce the performance of smaller LLMs on small graphs, and the ablation in Figure 7 evaluates the effect of RAG across all graph sizes.
+
 ### Revised Table 6 (Appendix): Method Rankings
 
 | Model | Task | Raw Seq. | CoT | FS | BAG | BFS | DFS | SP | AL | AM | GraphInsight |
